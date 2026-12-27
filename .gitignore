@@ -1,0 +1,21 @@
+# Build
+build/
+oqs/
+liboqs/
+*.o
+check
+harness
+
+# Per-run outputs: test keys and memory dumps are never committed
+runs/
+*.core
+core.*
+dk.bin
+ss.bin
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
