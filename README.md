@@ -104,5 +104,5 @@ The public key `ek` is not searched. A block counts as found wherever it appears
 ## Limitations
 
 - Process memory only (`gcore`); no physical memory images, no remanence decay, no hardware implementations or trusted execution environments.
-- Simulated heap activity allocates buffers of 64 to 8192 bytes and does not reuse small heap chunks (up to 48 bytes), so residues of small objects such as the 32-byte shared secret can survive the 60-second interval.
+- Simulated heap activity allocates buffers of 16 to 8191 bytes with a log-uniform size distribution, so small heap chunks such as the one holding the 32-byte shared secret are reused too. It is a synthetic load, not a model of any real application; residue lifetime under real workloads may differ.
 - One library, one optimisation level (`-O2`), one platform per series.

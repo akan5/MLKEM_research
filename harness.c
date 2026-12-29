@@ -9,7 +9,8 @@
  *                            mode nozero = plain free without zeroization;
  *   4. prints "DESTROYED <pid>" and waits for SIGUSR1 (the "0 s" dump is taken here);
  *   5. after SIGUSR1, simulates ordinary heap activity (allocate, fill and
- *      free buffers) until SIGTERM (the "60 s" dump is taken here).
+ *      free buffers of 16 to 8191 bytes) until SIGTERM (the "60 s" dump is
+ *      taken here).
  *
  * Reference files are written with write(2), not stdio, so that no extra copy
  * of the key is left in a stdio buffer in process memory.
@@ -62,13 +63,24 @@ static void sleep_ms(long ms) {
 
 /* Simulated ordinary heap activity: a pool of buffers of random sizes. */
 #define POOL 64
+
+/* Buffer size between 16 and 8191 bytes, log-uniform: a power-of-two band
+   [2^e, 2^(e+1)) is picked uniformly for e = 4..12, then a size inside it.
+   Small sizes are therefore as frequent as large ones, so the small heap
+   chunks that hold 32-byte secrets are reused as well. */
+static size_t churn_size(unsigned *seed) {
+    unsigned e = 4 + (unsigned)(rand_r(seed) % 9);   /* 4..12 */
+    size_t lo = (size_t)1 << e;
+    return lo + (size_t)(rand_r(seed) % lo);          /* lo..2*lo-1, at most 8191 */
+}
+
 static void churn_until_term(void) {
     void *pool[POOL] = {0};
     unsigned seed = (unsigned)getpid() ^ (unsigned)time(NULL);
     while (!stop_now) {
         int i = (int)(rand_r(&seed) % POOL);
         free(pool[i]);
-        size_t sz = 64 + (size_t)(rand_r(&seed) % 8129); /* 64..8192 bytes */
+        size_t sz = churn_size(&seed);
         pool[i] = malloc(sz);
         if (pool[i] != NULL) memset(pool[i], (int)(rand_r(&seed) & 0xff), sz);
         sleep_ms(100);
