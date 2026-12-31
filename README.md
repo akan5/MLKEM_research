@@ -80,7 +80,7 @@ The full plan takes about 50 minutes with `PARALLEL=4` (about 25 minutes with `P
 
 - `runs/<mode>/<NNN>/`: reference `dk.bin` and `ss.bin`, dumps `core_t0` and `core_t60`, harness output. These contain test keys and are excluded by `.gitignore`.
 - `runs/runs.tsv`: one line per run with its status.
-- `runs/env.txt`: kernel, OS, gcc, gdb, CPU and run parameters.
+- `runs/env.txt`: kernel, OS, gcc, glibc, gdb, CPU, virtualization type, SHA-256 of the harness binary and run parameters.
 - `runs/results.csv`: one line per dump.
 - `runs/summary.md`, `runs/summary.csv`: per-cell summary.
 
